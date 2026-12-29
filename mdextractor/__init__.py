@@ -9,9 +9,12 @@ def extract_md_blocks(text: str) -> list:
         text (str): The markdown text from which to extract code blocks.
 
     Returns:
-        list: A list of extracted code blocks, stripped of leading/trailing whitespace.
+        list: Code blocks with outer newlines removed. Spaces and tabs on
+            code lines are preserved, including the first line's indentation.
     """
-    pattern = r"```(?:\w+\s+)?(.*?)```"
+    # Only consume horizontal padding next to the fences. A language tag
+    # must not consume the newline and indentation of the first code line.
+    pattern = r"```(?:\w+(?=\s))?(.*?)```"
     compiled_pattern = re.compile(pattern, re.DOTALL)
     matches = compiled_pattern.findall(text)
-    return [block.strip() for block in matches]
+    return [block.strip(" \t").strip("\r\n") for block in matches]

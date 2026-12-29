@@ -23,6 +23,21 @@ block1
 """
         self.assertEqual(extract_md_blocks(text), ["block1"])
 
+    def test_preserve_code_whitespace(self):
+        for language in ("", "python"):
+            for content in ("    def example():\n\tpass", "\ttext  \t", "   "):
+                with self.subTest(language=language, content=content):
+                    text = f"```{language}\n{content}\n```"
+                    self.assertEqual(extract_md_blocks(text), [content])
+
+    def test_trim_fence_newlines_not_indentation(self):
+        text = "```yaml\n\n    code\n\n    ```"
+        self.assertEqual(extract_md_blocks(text), ["    code"])
+
+    def test_preserve_crlf_inside_a_block(self):
+        text = "```\r\n\tfirst\r\nsecond \r\n```"
+        self.assertEqual(extract_md_blocks(text), ["\tfirst\r\nsecond "])
+
     def test_single_line(self):
         text = "sometext ```python example```"
         self.assertEqual(extract_md_blocks(text), ["example"])
