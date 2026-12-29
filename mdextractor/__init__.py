@@ -15,10 +15,16 @@ def extract_md_blocks(text: str) -> list:
     pattern = r"```(?:(\w+)(?=[ \t\r\n]))?(.*?)```"
     blocks = []
     for language, block in re.findall(pattern, text, re.DOTALL):
-        if language and "\n" not in block and "\r" not in block:
-            # Only the first separator belongs to the inline language tag.
-            blocks.append(block[1:])
+        if language:
+            # Only one separator belongs to a tag followed by inline code.
+            header = block.lstrip(" \t")
+            block = header if header.startswith(("\r", "\n")) else block[1:]
+            # A closing fence has its own indentation only on a separate line.
+            content = block.rstrip(" \t")
+            if content.endswith(("\r", "\n")):
+                block = content
         else:
-            # Drop fence padding before newlines to preserve code indentation.
-            blocks.append(block.strip(" \t").strip("\r\n"))
+            # Retain the existing handling of untagged inline fences.
+            block = block.strip(" \t")
+        blocks.append(block.strip("\r\n"))
     return blocks

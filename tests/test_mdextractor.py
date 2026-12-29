@@ -43,6 +43,16 @@ block1
         self.assertEqual(extract_md_blocks("```python example  ```"), ["example  "])
         self.assertEqual(extract_md_blocks("```python\t  example\t```"), ["  example\t"])
 
+    def test_tagged_multiline_boundaries(self):
+        for text, expected in (
+            ("```python     first\n\tsecond\n```", "    first\n\tsecond"),
+            ("```python\t  first\r\nsecond \t```", "  first\r\nsecond \t"),
+            ("```python  \n\tfirst\n  ```", "\tfirst"),
+            ("```python\n  first  ```", "  first  "),
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(extract_md_blocks(text), [expected])
+
     def test_single_line(self):
         text = "sometext ```python example```"
         self.assertEqual(extract_md_blocks(text), ["example"])
