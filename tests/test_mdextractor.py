@@ -38,6 +38,11 @@ block1
         text = "```\r\n\tfirst\r\nsecond \r\n```"
         self.assertEqual(extract_md_blocks(text), ["\tfirst\r\nsecond "])
 
+    def test_padding_after_language_tag(self):
+        self.assertEqual(extract_md_blocks("```python\u00a0example```"), ["python\u00a0example"])
+        self.assertEqual(extract_md_blocks("```python example  ```"), ["example  "])
+        self.assertEqual(extract_md_blocks("```python\t  example\t```"), ["  example\t"])
+
     def test_single_line(self):
         text = "sometext ```python example```"
         self.assertEqual(extract_md_blocks(text), ["example"])

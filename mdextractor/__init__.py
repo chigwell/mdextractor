@@ -12,9 +12,13 @@ def extract_md_blocks(text: str) -> list:
         list: Code blocks with outer newlines removed. Spaces and tabs on
             code lines are preserved, including the first line's indentation.
     """
-    # Only consume horizontal padding next to the fences. A language tag
-    # must not consume the newline and indentation of the first code line.
-    pattern = r"```(?:\w+(?=\s))?(.*?)```"
-    compiled_pattern = re.compile(pattern, re.DOTALL)
-    matches = compiled_pattern.findall(text)
-    return [block.strip(" \t").strip("\r\n") for block in matches]
+    pattern = r"```(?:(\w+)(?=[ \t\r\n]))?(.*?)```"
+    blocks = []
+    for language, block in re.findall(pattern, text, re.DOTALL):
+        if language and "\n" not in block and "\r" not in block:
+            # Only the first separator belongs to the inline language tag.
+            blocks.append(block[1:])
+        else:
+            # Drop fence padding before newlines to preserve code indentation.
+            blocks.append(block.strip(" \t").strip("\r\n"))
+    return blocks
